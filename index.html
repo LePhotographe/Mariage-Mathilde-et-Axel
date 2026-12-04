@@ -21,14 +21,14 @@
 html{scroll-behavior:smooth;scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--vert);font:16px/1.65 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 /* le double cadre du faire-part, fixe autour de l'écran */
-/* --fy/--fx : distance du cadre aux bords de l'écran ; .mat masque le texte qui défile au-delà du cadre */
+/* --fy/--fx : distance du cadre aux bords de l'écran ; la page défile dans .page, à l'intérieur du cadre, jamais dessous */
 :root{--fy:18px;--fx:18px}
-.mat{position:fixed;inset:0;pointer-events:none;z-index:10;border:solid var(--bg);border-width:calc(var(--fy) + 10px) calc(var(--fx) + 10px)}
+html,body{height:100%;overflow:hidden}
+.page{position:fixed;inset:calc(var(--fy) + 8px) calc(var(--fx) + 8px);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;scroll-padding-top:20px}
 body::before,body::after{content:"";position:fixed;pointer-events:none;z-index:11}
 body::before{inset:var(--fy) var(--fx);border:1.5px solid var(--vert)}
 body::after{inset:calc(var(--fy) + 5px) calc(var(--fx) + 5px);border:1px solid var(--olive)}
-main{max-width:520px;margin:0 auto;padding:0 44px}
-html{scroll-padding-top:44px}
+main{max-width:520px;margin:0 auto;padding:0 18px}
 section{padding:56px 0;text-align:center}
 h2{font:400 clamp(44px,12vw,54px)/1.05 var(--script);margin:0 0 28px;color:var(--vert)}
 p{margin:0 0 14px}
@@ -37,15 +37,15 @@ p{margin:0 0 14px}
 .btn:hover{background:transparent;color:var(--vert)}
 .btn:focus-visible,a:focus-visible{outline:2px solid var(--terra);outline-offset:4px}
 .rule{width:56px;height:1px;background:var(--olive);margin:0 auto;border:0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html,.page{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="mat" aria-hidden="true"></div>
+<div class="page">
 <main>
 
 <style>
-.hero{padding-top:72px}
+.hero{padding-top:46px}
 .names{position:relative;display:inline-block;margin:0 auto 8px;font:400 clamp(34px,10vw,44px)/1.12 var(--sans);letter-spacing:.06em;text-transform:uppercase}
 .names span{position:relative;display:block}
 .amp{position:absolute;left:50%;top:50%;width:clamp(92px,26vw,118px);transform:translate(-44%,-50%);fill:var(--sauge)}
@@ -163,7 +163,7 @@ form .btn[disabled]{opacity:.6;cursor:wait}
 .merci{border:1px solid var(--olive);padding:30px 22px;text-align:center}
 .merci p:first-child{font:400 40px/1.1 var(--script);margin-bottom:12px}
 .note{font-size:13px;color:var(--olive);font-style:italic}
-footer{text-align:center;padding:24px 0 72px;color:var(--olive)}
+footer{text-align:center;padding:24px 0 48px;color:var(--olive)}
 footer p{font:400 34px/1.2 var(--script);margin:0}
 footer small{font-size:13px;letter-spacing:.2em}
 </style>
@@ -225,7 +225,6 @@ footer small{font-size:13px;letter-spacing:.2em}
   <div class="merci" id="merci" hidden tabindex="-1">
     <p>Merci !</p>
     <p id="merciTxt"></p>
-    <p class="note" id="merciNote"></p>
   </div>
 </section>
 
@@ -234,6 +233,7 @@ footer small{font-size:13px;letter-spacing:.2em}
   <p>Mathilde &amp; Axel</p>
   <small>3 · 07 · 2027</small>
 </footer>
+</div>
 
 <script>
 {
@@ -280,10 +280,8 @@ footer small{font-size:13px;letter-spacing:.2em}
     d.envoye_le = new Date().toLocaleString('fr-FR');
     const btn = f.querySelector('button[type=submit]');
     btn.disabled = true; btn.textContent = 'Envoi…';
-    let note = '';
     try {
-      if (ENDPOINT) await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(d) });
-      else note = 'Aperçu : le formulaire n’est pas encore relié, cette réponse n’a pas été enregistrée.';
+      await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(d) });
     } catch {
       btn.disabled = false; btn.textContent = 'Envoyer ma réponse';
       err.textContent = 'L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez.';
@@ -292,9 +290,8 @@ footer small{font-size:13px;letter-spacing:.2em}
     document.getElementById('merciTxt').textContent = d.presence === 'oui'
       ? 'Votre réponse est bien arrivée. On a hâte de danser avec vous le 3 juillet !'
       : 'Votre réponse est bien arrivée. Vous nous manquerez, on trinquera à votre santé.';
-    document.getElementById('merciNote').textContent = note;
     f.hidden = true;
-    const m = document.getElementById('merci'); m.hidden = false; m.focus();
+    const m = document.getElementById('merci'); m.hidden = false; m.focus(); m.scrollIntoView({block:'center'});
   });
 }
 </script>
